@@ -1,6 +1,6 @@
 import { booleanAttribute, ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 
-import { AgentInjector, type FilterInput } from '@sinequa/agent';
+import { AgentInjector, type FilterInput, type WorkspaceIdsInput } from '@sinequa/agent';
 
 /**
  * Custom-element wrapper around {@link AgentInjector} (the `<sq-agent>` element).
@@ -24,6 +24,8 @@ import { AgentInjector, type FilterInput } from '@sinequa/agent';
         [activeAgent]="activeAgent()"
         [staticFilters]="staticFilters()"
         [preappliedFilters]="preappliedFilters()"
+        [staticWorkspaces]="staticWorkspaces()"
+        [preappliedWorkspaces]="preappliedWorkspaces()"
         [userPrompt]="userPrompt()"
         [enabled]="enabled()" />
     }
@@ -53,6 +55,20 @@ export class AgentElementWrapper {
    * shown checked and as chips. Property only: set it as an object, an attribute string is ignored.
    */
   readonly preappliedFilters = input<FilterInput>();
+
+  /**
+   * Workspace ids imposed on every message (while the agent enables workspaces) and locked in the
+   * Workspaces panel; they replace the agent's own static workspaces, `[]` meaning none. Property only:
+   * set it as an array, an attribute string is ignored.
+   */
+  readonly staticWorkspaces = input<WorkspaceIdsInput>();
+
+  /**
+   * Workspace ids ticked at the start of every fresh session and agent change, which the user may
+   * untick; a change resets the selection to them. Property only: set it as an array, an attribute
+   * string is ignored.
+   */
+  readonly preappliedWorkspaces = input<WorkspaceIdsInput>();
 
   /** Text placed in the composer on every fresh session (never on a loaded saved chat). */
   readonly userPrompt = input<string>();

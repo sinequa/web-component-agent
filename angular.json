@@ -24,6 +24,16 @@
                 "glob": "**/*",
                 "input": "src/assets",
                 "output": "assets"
+              },
+              {
+                "glob": "preview.js",
+                "input": "src/assets",
+                "output": "preview"
+              },
+              {
+                "glob": "preview.css",
+                "input": "src/assets",
+                "output": "/"
               }
             ],
             "styles": [

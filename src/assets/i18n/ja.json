@@ -11,11 +11,23 @@
     "revertOverride": "代理を解除"
   },
   "toasts": {
-    "connectionLost": "接続が失われました。再試行中…",
+    "connectionLost": "接続が失われました。",
     "reconnecting": "再接続中（試行 {count}）…",
+    "reconnectingProgress": "再接続中（{count}/{total}）…",
     "reconnected": "再接続しました。",
     "error": "エラーが発生しました。",
     "savedChatFailed": "保存済みチャットの操作に失敗しました。",
     "startFailed": "起動に失敗しました。詳細はコンソールを確認してください。"
+  },
+  "close": "閉じる",
+  "previewUnavailable": "プレビューは利用できません",
+  "preview": {
+    "close": "閉じる",
+    "toggleAIDescription": "AI説明を切り替え",
+    "toggleEntities": "エンティティを切り替え",
+    "toggleExtracts": "抜粋を切り替え",
+    "zoomFit": "画面に合わせる",
+    "zoomIn": "ズームイン",
+    "zoomOut": "ズームアウト"
   }
 }

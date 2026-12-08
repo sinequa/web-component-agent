@@ -11,11 +11,23 @@
     "revertOverride": "Revert override user"
   },
   "toasts": {
-    "connectionLost": "Connection lost. Retrying…",
+    "connectionLost": "Connection lost.",
     "reconnecting": "Reconnecting (attempt {count})…",
+    "reconnectingProgress": "Reconnecting ({count}/{total})…",
     "reconnected": "Reconnected.",
     "error": "An error occurred.",
     "savedChatFailed": "Saved-chat action failed.",
     "startFailed": "Failed to start. See console for details."
+  },
+  "close": "Close",
+  "previewUnavailable": "Preview unavailable",
+  "preview": {
+    "close": "Close",
+    "toggleAIDescription": "Toggle AI description",
+    "toggleEntities": "Toggle entities",
+    "toggleExtracts": "Toggle extracts",
+    "zoomFit": "Fit to screen",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out"
   }
 }

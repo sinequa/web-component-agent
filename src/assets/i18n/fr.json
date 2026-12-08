@@ -11,11 +11,23 @@
     "revertOverride": "Annuler l'usurpation"
   },
   "toasts": {
-    "connectionLost": "Connexion perdue. Nouvelle tentative…",
+    "connectionLost": "Connexion perdue.",
     "reconnecting": "Reconnexion (tentative {count})…",
+    "reconnectingProgress": "Reconnexion ({count}/{total})…",
     "reconnected": "Reconnecté.",
     "error": "Une erreur est survenue.",
     "savedChatFailed": "L'action sur le chat enregistré a échoué.",
     "startFailed": "Échec du démarrage. Voir la console pour plus de détails."
+  },
+  "close": "Fermer",
+  "previewUnavailable": "Aperçu non disponible",
+  "preview": {
+    "close": "Fermer",
+    "toggleAIDescription": "Afficher/masquer la description IA",
+    "toggleEntities": "Afficher/masquer les entités",
+    "toggleExtracts": "Afficher/masquer les extraits",
+    "zoomFit": "Ajuster à l'écran",
+    "zoomIn": "Zoom avant",
+    "zoomOut": "Zoom arrière"
   }
 }

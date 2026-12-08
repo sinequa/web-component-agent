@@ -1,9 +1,9 @@
-import { booleanAttribute, ChangeDetectionStrategy, Component, computed, inject, input, viewChild } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, computed, inject, Injector, input } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 
 import { SettingsComponent } from '@sinequa/agent';
-import { OverrideUserDialogComponent, PrincipalStore } from '@sinequa/atomic-angular';
-import { AvatarComponent, AvatarFallbackComponent, MenuComponent, MenuContentComponent, UserIcon, UserSecretIcon } from '@sinequa/ui';
+import { OverrideUser, PrincipalStore, UserOverrideService } from '@sinequa/atomic-angular';
+import { AvatarComponent, AvatarFallbackComponent, MenuComponent, MenuContentComponent, MenuItemComponent, MenuTriggerDirective, UserIcon, UserSecretIcon } from '@sinequa/galactik';
 
 /**
  * Custom-element wrapper around {@link SettingsComponent} (the `<sq-settings>` element).
@@ -12,18 +12,18 @@ import { AvatarComponent, AvatarFallbackComponent, MenuComponent, MenuContentCom
  * principal is allowed to impersonate) and the settings panel itself — the same composition
  * the demo app's sidebar footer uses.
  *
- * The menu surface is deliberately the light `bg-menu-bg` panel: {@link SettingsComponent}
- * styles its rows with the `primary-foreground-*` tokens, which only meet contrast on that
- * surface. Only the trigger lives on the dark sidebar, so it uses the `sidebar-*` tokens.
+ * The menu panel and its entries use the Galactik design tokens; only the trigger lives on the
+ * host page's dark sidebar, so it keeps the host-owned `sidebar-*` tokens.
  */
 @Component({
   selector: 'sq-settings',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     SettingsComponent,
-    OverrideUserDialogComponent,
     MenuComponent,
     MenuContentComponent,
+    MenuItemComponent,
+    MenuTriggerDirective,
     AvatarComponent,
     AvatarFallbackComponent,
     UserIcon,
@@ -38,8 +38,8 @@ export class SettingsElementWrapper {
   /** Initial state of the debug mode; the panel's own switch toggles it from there. */
   readonly debug = input(false, { transform: booleanAttribute });
 
-  /** The OOTB impersonation dialog (from `@sinequa/atomic-angular`), declared alongside the menu. */
-  private readonly overrideUserDialog = viewChild(OverrideUserDialogComponent);
+  private readonly injector = inject(Injector);
+  private readonly userOverride = inject(UserOverrideService);
 
   /** True when the current user may impersonate (admin and not already impersonating). */
   protected readonly allowUserOverride = this.principal.allowUserOverride;
@@ -56,13 +56,20 @@ export class SettingsElementWrapper {
         ?.join('') ?? undefined
   );
 
+  /** Dispatches the menu entry picked by the user. */
+  protected onUserAction(action: unknown): void {
+    if (action === 'override') this.openOverride();
+    else if (action === 'revert') this.revertOverride();
+  }
+
   /** Opens the impersonation dialog. */
   protected openOverride(): void {
-    this.overrideUserDialog()?.open();
+    // The OOTB impersonation dialog (from `@sinequa/atomic-angular`) is a callable, mounted on demand.
+    void OverrideUser.call(undefined, { injector: this.injector });
   }
 
   /** Reverts an active impersonation back to the real user. */
   protected revertOverride(): void {
-    this.overrideUserDialog()?.handleOverrideUser();
+    this.userOverride.override();
   }
 }
