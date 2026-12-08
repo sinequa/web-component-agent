@@ -1,20 +1,32 @@
 /*
- * Byte-copy of sba/agent/projects/demo/src/styles/galactik-tokens-dark.css. Keep in sync
- * manually with that file until the theme is exported by the @sinequa/agent package
- * (design-system consolidation pending); then delete this copy and import it from the package.
+ * Byte-copy of sba/agent/css/galactik-default/galactik-token-dark.css (only the `@import` below is
+ * renamed to the local file). Keep in sync manually with that file until the theme is exported by
+ * the @sinequa/agent package (design-system consolidation pending); then delete this copy and import
+ * it from the package.
  */
 /*
   Galactik Dark Theme overrides.
   Light tokens in `galactik-token.css` remain the source of truth.
   This file only overrides token values for dark mode.
+
+  Selector extended with `.dark` to support the app's class-based dark mode
+  toggle (in addition to the original data-attribute / class selectors).
 */
 
 @import "./galactik-tokens.css";
 
-:root[data-theme="dark"] {
+:root[data-theme="dark"],
+.theme-dark,
+.app-shell--dark,
+.dark {
   --stroke-success-rgb: 145, 179, 139;
   --stroke-error-rgb: 255, 157, 159;
 
+  /* Every token below is declared explicitly, even where LexiQ's own dark-mode.scss has no
+     override at all for a family/tier (warning/success/info/cherry/indigo/yellow/cyan, plus
+     bg-error-base and stroke-neutral-black) — those are set to the SAME primitive as the
+     light-mode value in galactik-token.css, reproducing LexiQ's actual (non-overriding)
+     behavior while keeping every design-system token visibly present in this file. */
   --font-primary-dark: var(--grey-200);
   --font-primary-base: var(--grey-250);
   --font-primary-muted: var(--sage-300);
@@ -22,8 +34,8 @@
   --font-primary-pressed: var(--absolute-pure-white);
   --font-primary-light: var(--sage-700);
   --font-secondary-base: var(--sage-200);
-  --font-secondary-hovered: var(--green-100);
-  --font-secondary-pressed: var(--almond-50);
+  --font-secondary-hovered: var(--almond-400);
+  --font-secondary-pressed: var(--almond-300);
   --font-secondary-base-alt: var(--almond-200);
   --font-accent-base: var(--pink-100);
   --font-accent-pressed: var(--absolute-pure-white);
@@ -33,27 +45,27 @@
   --font-neutral-muted: var(--sage-300);
   --font-neutral-light: var(--sage-800);
   --font-neutral-white: var(--grey-100);
-  --font-neutral-black: var(--grey-950);
-  --font-warning-base: var(--orange-300);
-  --font-warning-light: var(--yellow-800);
-  --font-warning-muted: var(--yellow-400);
-  --font-info-base: var(--blue-200);
-  --font-info-light: var(--blue-700);
-  --font-info-muted: var(--blue-400);
-  --font-error-base: var(--red-200);
-  --font-error-light: var(--red-800);
+  --font-neutral-black: var(--grey-200);
+  --font-error-base: var(--red-300);
   --font-error-muted: var(--red-400);
+  --font-error-light: var(--red-200);
+  --font-warning-base: var(--orange-800);
+  --font-warning-light: var(--orange-200);
+  --font-warning-muted: var(--orange-600);
+  --font-info-base: var(--blue-800);
+  --font-info-light: var(--blue-200);
+  --font-info-muted: var(--blue-600);
   --font-success-base: var(--green-200);
-  --font-success-light: var(--green-700);
-  --font-success-muted: var(--almond-300);
-  --font-cherry-base: var(--cherry-200);
-  --font-cherry-muted: var(--cherry-300);
-  --font-indigo-base: var(--indigo-200);
-  --font-indigo-muted: var(--indigo-300);
-  --font-yellow-base: var(--yellow-200);
-  --font-yellow-muted: var(--yellow-400);
-  --font-cyan-base: var(--cyan-100);
-  --font-cyan-muted: var(--cyan-200);
+  --font-success-light: var(--green-200);
+  --font-success-muted: var(--green-600);
+  --font-cherry-base: var(--cherry-800);
+  --font-cherry-muted: var(--cherry-600);
+  --font-indigo-base: var(--indigo-800);
+  --font-indigo-muted: var(--indigo-600);
+  --font-yellow-base: var(--yellow-800);
+  --font-yellow-muted: var(--yellow-700);
+  --font-cyan-base: var(--cyan-800);
+  --font-cyan-muted: var(--cyan-600);
 
   --bg-primary-base: var(--sage-700);
   --bg-primary-hovered: var(--sage-600);
@@ -61,41 +73,44 @@
   --bg-primary-active: var(--sage-600);
   --bg-primary-light: var(--sage-900);
   --bg-primary-lighter: var(--sage-950);
-  --bg-primary-lightest: var(--absolute-black);
+  --bg-primary-lightest: var(--sage-975);
   --bg-secondary-base: var(--almond-600);
   --bg-secondary-base-alt: var(--almond-700);
   --bg-secondary-active: var(--almond-800);
   --bg-secondary-light: var(--almond-800);
   --bg-secondary-lighter: var(--almond-900);
   --bg-secondary-lightest: var(--almond-950);
-  --bg-accent-base: var(--pink-900);
-  --bg-accent-base-alt: var(--pink-800);
-  --bg-accent-hover: var(--pink-800);
+  --bg-accent-base: var(--pink-950);
+  --bg-accent-base-alt: var(--pink-900);
+  --bg-accent-hover: var(--pink-900);
   --bg-accent-pressed: var(--pink-950);
-  --bg-neutral-base: var(--blue-900);
+  --bg-neutral-base: var(--sage-900);
   --bg-neutral-disabled: var(--sage-950);
-  --bg-neutral-white: var(--absolute-black);
-  --bg-neutral-base-alt: var(--grey-250);
-  --bg-warning-base: var(--yellow-700);
-  --bg-warning-base-alt: var(--yellow-500);
-  --bg-warning-lightest: var(--yellow-900);
-  --bg-success-base: var(--green-700);
-  --bg-success-base-alt: var(--green-500);
-  --bg-success-lightest: var(--green-900);
-  --bg-info-base: var(--blue-700);
-  --bg-info-base-alt: var(--blue-500);
-  --bg-info-lightest: var(--blue-900);
-  --bg-error-base: var(--red-700);
-  --bg-error-base-alt: var(--red-500);
-  --bg-error-lightest: var(--red-900);
-  --bg-cherry-base: var(--cherry-800);
-  --bg-cherry-base-alt: var(--cherry-500);
-  --bg-indigo-base: var(--indigo-800);
-  --bg-indigo-base-alt: var(--indigo-500);
-  --bg-yellow-base: var(--yellow-800);
-  --bg-yellow-base-alt: var(--yellow-500);
-  --bg-cyan-base: var(--cyan-800);
-  --bg-cyan-base-alt: var(--cyan-500);
+  --bg-neutral-white: var(--grey-950);
+  --bg-neutral-base-alt: var(--grey-800);
+  /* --bg-error-base is set to the same red-600 as light mode — LexiQ leaves it unset (the
+     filled danger button already reads fine with white text in both themes) — only the light
+     "well" backgrounds behind red text (base-alt/lightest) get an actual dark override below. */
+  --bg-error-base: var(--red-600);
+  --bg-error-base-alt: var(--red-900);
+  --bg-error-lightest: var(--red-950);
+  --bg-warning-base: var(--orange-700);
+  --bg-warning-base-alt: var(--orange-200);
+  --bg-warning-lightest: var(--orange-50);
+  --bg-success-base: var(--green-600);
+  --bg-success-base-alt: var(--green-200);
+  --bg-success-lightest: var(--green-50);
+  --bg-info-base: var(--blue-600);
+  --bg-info-base-alt: var(--blue-200);
+  --bg-info-lightest: var(--blue-50);
+  --bg-cherry-base: var(--cherry-600);
+  --bg-cherry-base-alt: var(--cherry-200);
+  --bg-indigo-base: var(--indigo-600);
+  --bg-indigo-base-alt: var(--indigo-200);
+  --bg-yellow-base: var(--yellow-700);
+  --bg-yellow-base-alt: var(--yellow-200);
+  --bg-cyan-base: var(--cyan-600);
+  --bg-cyan-base-alt: var(--cyan-200);
 
   --stroke-focus: var(--pink-300);
   --stroke-primary-base: var(--cyan-400);
@@ -109,27 +124,29 @@
   --stroke-secondary-dark: var(--almond-600);
   --stroke-accent-base: var(--pink-300);
   --stroke-accent-muted: var(--pink-500);
-  --stroke-yellow-base: var(--yellow-400);
-  --stroke-yellow-muted: var(--yellow-500);
-  --stroke-cherry-base: var(--cherry-400);
-  --stroke-cherry-muted: var(--cherry-500);
-  --stroke-indigo-base: var(--indigo-400);
-  --stroke-indigo-muted: var(--indigo-500);
-  --stroke-cyan-base: var(--cyan-300);
-  --stroke-cyan-muted: var(--cyan-500);
-  --stroke-warning-base: var(--orange-400);
-  --stroke-warning-muted: var(--orange-500);
-  --stroke-info-base: var(--blue-400);
-  --stroke-info-muted: var(--blue-500);
-  --stroke-success-base: var(--green-300);
-  --stroke-success-muted: var(--green-500);
-  --stroke-error-base: var(--red-300);
-  --stroke-error-muted: var(--red-500);
-  --stroke-neutral-base: var(--grey-700);
-  --stroke-neutral-disabled: var(--grey-800);
+  --stroke-neutral-base: var(--sage-800);
+  --stroke-neutral-disabled: var(--grey-700);
   --stroke-neutral-dark: var(--grey-300);
-  --stroke-neutral-black: var(--grey-950);
-  --stroke-neutral-white: var(--absolute-white);
+  --stroke-neutral-white: var(--sage-900);
+  /* --stroke-neutral-black is set to the same value as light mode — LexiQ has no dark-mode
+     override for it either, it stays absolute-black in both themes. */
+  --stroke-neutral-black: var(--absolute-black);
+  --stroke-error-base: var(--red-500);
+  --stroke-error-muted: var(--red-600);
+  --stroke-yellow-base: var(--yellow-800);
+  --stroke-yellow-muted: var(--yellow-700);
+  --stroke-cherry-base: var(--cherry-700);
+  --stroke-cherry-muted: var(--cherry-600);
+  --stroke-indigo-base: var(--indigo-700);
+  --stroke-indigo-muted: var(--indigo-600);
+  --stroke-cyan-base: var(--cyan-700);
+  --stroke-cyan-muted: var(--cyan-600);
+  --stroke-warning-base: var(--orange-700);
+  --stroke-warning-muted: var(--orange-600);
+  --stroke-info-base: var(--blue-700);
+  --stroke-info-muted: var(--blue-600);
+  --stroke-success-base: var(--green-700);
+  --stroke-success-muted: var(--green-600);
 
   --shadow-1: 0px 4px 6px rgba(0, 0, 0, 0.35), 0px 2px 4px rgba(0, 0, 0, 0.25);
   --shadow-2: 0px 10px 15px rgba(0, 0, 0, 0.4), 0px 4px 6px rgba(0, 0, 0, 0.3);
@@ -159,4 +176,15 @@
 
   --gradient-brand-dark: linear-gradient(to top right, var(--sage-600) 0%, var(--grey-900) 100%);
   --gradient-ia-dark: linear-gradient(to top right, #a9cadf 0%, #dbbade 100%);
+
+  /* Tokens read by @sinequa/galactik components (values from the Galactik reference dark sheet). */
+  --bg-neutral-hovered: var(--grey-800);
+  --bg-neutral-muted: var(--grey-500);
+
+  /* Contextual surfaces read by the Galactik Menu: must follow the dark palette. */
+  --layer-page-layer: var(--bg-neutral-white);
+  --layer-page-on-layer: var(--bg-primary-lightest);
+  --layer-page-font: var(--font-neutral-base);
+  --layer-page-edge: var(--stroke-neutral-base);
+  --layer-page-separator: var(--stroke-neutral-base);
 }

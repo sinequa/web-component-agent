@@ -114,6 +114,19 @@
         height: 100%;
       }
 
+      /* ── Preview column ──────────────────────────────────────────────────── */
+      /* Shown on sq-preview-open, hidden on sq-preview-closed. Hidden, never removed: Angular
+         Elements destroys a detached element and does not revive it. */
+      #preview-panel {
+        flex: 0 0 40%;
+        min-width: 0;
+        height: 100%;
+        border-left: 1px solid var(--sidebar-border);
+      }
+      #preview-panel[hidden] {
+        display: none;
+      }
+
       /* ── Toast ───────────────────────────────────────────────────────────── */
       #toast {
         position: fixed;
@@ -130,6 +143,26 @@
         line-height: 1.4;
         display: none;
         z-index: 1000;
+      }
+
+      /* ── Connection notice ───────────────────────────────────────────────── */
+      /* A live region: always in the accessibility tree, drawn only when it has text. */
+      #connection-notice {
+        position: fixed;
+        top: 1rem;
+        right: 1rem;
+        max-width: 320px;
+        font-size: 0.875rem;
+        line-height: 1.4;
+        z-index: 1000;
+      }
+      #connection-notice:not(:empty) {
+        padding: 0.75rem 1rem;
+        border-radius: 0.625rem;
+        background: var(--primary);
+        color: var(--primary-foreground);
+        border: 1px solid var(--sidebar-border);
+        box-shadow: 0 4px 16px rgb(0 0 0 / 25%);
       }
     </style>
   </head>
@@ -156,9 +189,11 @@
         <div id="settings-section"></div>
       </aside>
       <main id="main"></main>
+      <aside id="preview-panel" hidden></aside>
     </div>
 
     <div id="toast"></div>
+    <div id="connection-notice" role="status"></div>
 
     <script type="module">
       // ── Configuration ─────────────────────────────────────────────────────────────────
@@ -181,6 +216,16 @@
         toastEl.style.display = 'block';
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => (toastEl.style.display = 'none'), 4000);
+      }
+
+      // ── Connection notice: one per drop, updated in place until the outcome ─────────────
+      // The live region is emptied, never hidden: a region shown and filled at once is often not announced.
+      const noticeEl = document.getElementById('connection-notice');
+      let noticeTimer;
+      function notice(message, duration) {
+        clearTimeout(noticeTimer);
+        noticeEl.textContent = message;
+        if (duration) noticeTimer = setTimeout(() => (noticeEl.textContent = ''), duration);
       }
 
       // ── Host-page i18n (labels + toasts) ─────────────────────────────────────────────────
@@ -248,6 +293,12 @@
         agent.instanceId = INSTANCE_ID;
         document.getElementById('main').appendChild(agent);
 
+        // ── Document preview (references clicked in the agent above) ────────────────────────
+        const previewPanel = document.getElementById('preview-panel');
+        const preview = document.createElement('sq-agent-preview');
+        preview.instanceId = INSTANCE_ID;
+        previewPanel.appendChild(preview);
+
         // ── Saved-chats list ────────────────────────────────────────────────────────────────
         const savedChats = document.createElement('sq-saved-chats');
         savedChats.instanceId = INSTANCE_ID;
@@ -283,12 +334,34 @@
           savedChats.activeChatId = agent.chatId;
         });
 
-        // Connection / error lifecycle → toasts.
-        document.addEventListener('agent-connection-lost', () => toast(t('toasts.connectionLost')));
-        document.addEventListener('agent-reconnecting', e =>
-          toast(t('toasts.reconnecting').replace('{count}', e.detail?.retryCount ?? '?'))
-        );
-        document.addEventListener('agent-reconnected', () => toast(t('toasts.reconnected')));
+        // The preview column follows the element. These listeners are on document, so they run after
+        // any listener on the element: a host that cancels the open there keeps the column hidden,
+        // for example to open documents in a new tab instead (detail.url can be missing):
+        //   preview.addEventListener('sq-preview-open', e => {
+        //     e.preventDefault();
+        //     if (/^https?:/.test(e.detail.url ?? '')) window.open(e.detail.url, '_blank', 'noopener,noreferrer');
+        //   });
+        document.addEventListener('sq-preview-open', e => {
+          if (e.target === preview && !e.defaultPrevented) previewPanel.hidden = false;
+        });
+        document.addEventListener('sq-preview-closed', e => {
+          if (e.target === preview) previewPanel.hidden = true;
+        });
+
+        // Connection lifecycle → one notice per drop, updated in place (@sinequa/agent 5: one agent-reconnecting per
+        // automatic attempt with maxRetryCount; 4.x: one per drop without it). The outcome replaces it for 4 s.
+        document.addEventListener('agent-reconnecting', e => {
+          const { retryCount = '?', maxRetryCount } = e.detail ?? {};
+          notice(
+            maxRetryCount
+              ? t('toasts.reconnectingProgress').replace('{count}', retryCount).replace('{total}', maxRetryCount)
+              : t('toasts.reconnecting').replace('{count}', retryCount)
+          );
+        });
+        document.addEventListener('agent-reconnected', () => notice(t('toasts.reconnected'), 4000));
+        document.addEventListener('agent-connection-lost', () => notice(t('toasts.connectionLost'), 4000));
+
+        // Error lifecycle → toasts.
         document.addEventListener('agent-error', e => toast(e.detail?.errorMessage ?? t('toasts.error')));
         document.addEventListener('agent-saved-chat', e => {
           if (e.detail?.id?.endsWith('_FAILED')) toast(e.detail?.errorMessage ?? t('toasts.savedChatFailed'));

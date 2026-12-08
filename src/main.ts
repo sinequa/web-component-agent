@@ -5,8 +5,9 @@ import { createCustomElement } from '@angular/elements';
 import { provideTransloco, TranslocoService } from '@jsverse/transloco';
 import { provideTranslocoMessageformat } from '@jsverse/transloco-messageformat';
 import { provideTanStackQuery, QueryClient } from '@tanstack/angular-query-experimental';
+import { firstValueFrom } from 'rxjs';
 
-import { AGENT_INSTANCE_ID, AGENT_LOGOUT_EVENT_NAME, LoggerService, provideDefaultAffordance, provideDefaultAgentJsonName, provideDefaultAgentToolbarActions, provideDefaultDebugPresentation, provideDefaultEmptyComponent, provideDefaultErrorComponent, provideDefaultImpersonationComponent, provideDefaultInputFilters, provideDefaultRendererPlugins, provideDefaultShikiHighlighterConfig, provideDefaultToolCardPlugins, provideDefaultUserToolbarActions, provideDefaultWelcomeComponent, RendererService, SavedChatsService } from '@sinequa/agent';
+import { AGENT_INSTANCE_ID, AGENT_LOGOUT_EVENT_NAME, LoggerService, provideDefaultAffordance, provideDefaultAgentJsonName, provideDefaultAgentToolbarActions, provideDefaultDebugPresentation, provideDefaultEmptyComponent, provideDefaultErrorComponent, provideDefaultImpersonationComponent, provideDefaultInputFilters, provideDefaultRendererPlugins, provideDefaultShikiHighlighterConfig, provideDefaultSignalRRetryDelays, provideDefaultToolCardPlugins, provideDefaultUserToolbarActions, provideDefaultWelcomeComponent, provideTrustedImageOrigins, RendererService, SavedChatsService } from '@sinequa/agent';
 import { appInitializerFn, login, logout, setGlobalConfig } from '@sinequa/atomic';
 import { ApplicationService, authInterceptorFn, withBootstrapApp } from '@sinequa/atomic-angular';
 
@@ -14,6 +15,7 @@ import { AgentElementWrapper } from './wrapper/agent-wrapper';
 import { SavedChatsElementWrapper } from './wrapper/saved-chats-wrapper';
 import { SavedChatsDialogElementWrapper } from './wrapper/saved-chats-dialog-wrapper';
 import { SettingsElementWrapper } from './wrapper/settings-wrapper';
+import { PreviewElementWrapper } from './wrapper/preview-wrapper';
 import { TranslocoHttpLoader } from './transloco-loader';
 import { provideRouter } from '@angular/router';
 
@@ -39,6 +41,13 @@ export interface AgentElementsBootstrapOptions {
   samlProvider?: string;
   /** Whether to send credentials with requests. */
   useCredentials?: boolean;
+  /**
+   * Origins (`https://images.example.com`) whose images an agent answer shows at once, besides the host page's and
+   * the backend's. An image from any other site shows a button that loads it, since its URL could carry what the
+   * answer knows to a third party. `['*']` shows every image at once, but one on the REST API path of the host page or
+   * the backend, which never loads.
+   */
+  trustedImageOrigins?: readonly string[];
 }
 
 /**
@@ -85,6 +94,14 @@ async function bootstrapAgentElements(options: AgentElementsBootstrapOptions): P
       provideAppInitializer(() => withBootstrapApp(inject(ApplicationService), { createRoutes: false })),
       // No themeInitializerFn: the host owns the theme and ThemeService follows its `dark` class.
 
+      // Load the root catalog before the first render: the lifecycle and custom-action toasts translate
+      // synchronously, which returns the raw key while the catalog is still in flight. A missing catalog
+      // must not block the bootstrap: keys then render raw.
+      provideAppInitializer(() => {
+        const transloco = inject(TranslocoService);
+        return firstValueFrom(transloco.load(transloco.getDefaultLang())).catch(() => undefined);
+      }),
+
       provideEnvironmentInitializer(() => inject(RendererService)),
 
       // Root fallback for AGENT_INSTANCE_ID. Root-scoped services provided below (LoggerService,
@@ -99,7 +116,9 @@ async function bootstrapAgentElements(options: AgentElementsBootstrapOptions): P
       // Library defaults (agent JSON name, renderer/tool-card plugins, shiki, debug panel,
       // input filters, affordance matrix, toolbar actions, shell surfaces).
       provideDefaultAgentJsonName(),
+      provideDefaultSignalRRetryDelays(),
       provideDefaultRendererPlugins(),
+      provideTrustedImageOrigins(options.trustedImageOrigins ?? []),
       provideDefaultShikiHighlighterConfig(),
       provideDefaultToolCardPlugins(),
       provideDefaultDebugPresentation(),
@@ -142,6 +161,13 @@ async function bootstrapAgentElements(options: AgentElementsBootstrapOptions): P
   customElements.define('sq-saved-chats', createCustomElement(SavedChatsElementWrapper, { injector }));
   customElements.define('sq-saved-chats-dialog', createCustomElement(SavedChatsDialogElementWrapper, { injector }));
   customElements.define('sq-settings', createCustomElement(SettingsElementWrapper, { injector }));
+  // Defined last and only when the name is free: a page that already registers it keeps the four
+  // elements above working instead of failing the whole bootstrap.
+  if (customElements.get('sq-agent-preview')) {
+    console.error('bootstrapAgentElements: <sq-agent-preview> is already defined, the preview element is not registered');
+  } else {
+    customElements.define('sq-agent-preview', createCustomElement(PreviewElementWrapper, { injector }));
+  }
 
   // --- Runtime language switching (host → elements) ---
   const transloco = injector.get(TranslocoService);

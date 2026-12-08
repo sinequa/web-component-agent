@@ -1,5 +1,5 @@
 /*
- * Byte-copy of sba/agent/projects/demo/src/styles/galactik-tokens.css. Keep in sync manually
+ * Byte-copy of sba/agent/css/galactik-default/galactik-token.css. Keep in sync manually
  * with that file until the theme is exported by the @sinequa/agent package (design-system
  * consolidation pending); then delete this copy and import it from the package instead.
  */
@@ -127,37 +127,37 @@
   --bg-secondary-lighter:    var(--almond-100);
   --bg-secondary-lightest:   var(--almond-50);
 
-  --bg-accent-base:          var(--pink-200);
-  --bg-accent-base-alt:      var(--pink-800);
+  --bg-accent-base:          var(--pink-800);
+  --bg-accent-base-alt:      var(--pink-200);
   --bg-accent-hover:         var(--pink-100);
   --bg-accent-pressed:       var(--pink-900);
 
-  --bg-neutral-base:         var(--grey-250);
-  --bg-neutral-disabled:     var(--grey-250);
+  --bg-neutral-base:         var(--grey-100);
+  --bg-neutral-disabled:     var(--grey-300);
   --bg-neutral-white:        var(--absolute-pure-white);
   --bg-neutral-base-alt:     var(--grey-800);
 
-  --bg-warning-base:         var(--orange-200);
-  --bg-warning-base-alt:     var(--orange-600);
+  --bg-warning-base:         var(--orange-700);
+  --bg-warning-base-alt:     var(--orange-200);
   --bg-warning-lightest:     var(--orange-50);
 
-  --bg-success-base:         var(--green-200);
-  --bg-success-base-alt:     var(--green-600);
+  --bg-success-base:         var(--green-600);
+  --bg-success-base-alt:     var(--green-200);
   --bg-success-lightest:     var(--green-50);
 
-  --bg-info-base:            var(--blue-200);
-  --bg-info-base-alt:        var(--blue-600);
+  --bg-info-base:            var(--blue-600);
+  --bg-info-base-alt:        var(--blue-200);
   --bg-info-lightest:        var(--blue-50);
 
-  --bg-error-base:           var(--red-200);
-  --bg-error-base-alt:       var(--red-600);
+  --bg-error-base:           var(--red-600);
+  --bg-error-base-alt:       var(--red-200);
   --bg-error-lightest:       var(--red-50);
 
-  --bg-cherry-base:          var(--cherry-200);
-  --bg-cherry-base-alt:      var(--cherry-600);
+  --bg-cherry-base:          var(--cherry-600);
+  --bg-cherry-base-alt:      var(--cherry-200);
   --bg-indigo-base:          var(--indigo-600);
   --bg-indigo-base-alt:      var(--indigo-200);
-  --bg-yellow-base:          var(--yellow-600);
+  --bg-yellow-base:          var(--yellow-700);
   --bg-yellow-base-alt:      var(--yellow-200);
   --bg-cyan-base:            var(--cyan-600);
   --bg-cyan-base-alt:        var(--cyan-200);
@@ -336,4 +336,37 @@
   --scrim-base:     rgba(23, 28, 31, 0.52);
   --scrim-strong:   rgba(23, 28, 31, 0.62);
   --scrim-stronger: rgba(23, 28, 31, 0.72);
+
+  /* ── Tokens read by @sinequa/galactik 2.0.0-next.x components ──────────── */
+  /* Missing from this sheet until the move to Galactik components; values from the Galactik
+     reference token sheet (demo app, 2.0.0-next.36). Without them, Sheet / Menu / Tag surfaces and
+     icons read undefined custom properties. */
+  --bg-neutral-hovered: var(--grey-200);
+  --bg-neutral-muted: var(--grey-500);
+  --font-neutral-disabled: var(--grey-400);
+
+  --blur-xs: 4px;
+  --blur-sm: 8px;
+  --blur-md: 12px;
+  --blur-lg: 16px;
+  --blur-xl: 24px;
+  --blur-2xl: 40px;
+  --blur-3xl: 64px;
+
+  --icon-sm: 14px;
+  --icon-lg: 18px;
+  --icon-3xl: 48px;
+  --size-3xl: 24px;
+  --line-height-sm: var(--line-height-2);
+  --line-height-base: var(--line-height-3);
+  --radius-pill: 9999px;
+  --style-normal: normal;
+  --style-italic: italic;
+
+  /* Contextual surfaces (`--layer-*`): only the page tokens are read by Galactik; dark values in galactik-token-dark.css. */
+  --layer-page-layer: var(--grey-50);
+  --layer-page-on-layer: var(--absolute-white);
+  --layer-page-font: var(--font-neutral-base);
+  --layer-page-edge: var(--grey-100);
+  --layer-page-separator: var(--grey-100);
 }

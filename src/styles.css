@@ -1,11 +1,13 @@
 @import 'tailwindcss';
 @import '../node_modules/@sinequa/agent/css/utilities.css';
+/* Styles of the date facet's custom-range calendar (vanilla-calendar-pro), required by atomic-angular >= 2.0.0-next.51. */
+@import '../node_modules/@sinequa/atomic-angular/styles/calendar.css';
 @plugin "@tailwindcss/typography";
 
 /* Tailwind must scan the compiled library sources so every utility class used by the
-   agent/ui/atomic-angular templates ends up in the emitted stylesheet. Without these
+   agent/galactik/atomic-angular templates ends up in the emitted stylesheet. Without these
    @source scans the classes would be purged and the elements would render unstyled. */
-@source "../node_modules/@sinequa/ui";
+@source "../node_modules/@sinequa/galactik";
 @source "../node_modules/@sinequa/agent";
 @source "../node_modules/@sinequa/atomic-angular";
 
