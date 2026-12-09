@@ -8,7 +8,6 @@
     "prebuild": "npm run transloco:extract-scoped-libs",
     "build": "ng build",
     "postbuild": "copy node_modules\\@sinequa\\atomic\\dist\\atomic.js dist\\agent-element\\browser\\atomic.js",
-    "postinstall": "npm add @sinequa/agent@latest_11.14.0 --save-exact --registry=https://npm.sinequa.com",
     "prewatch": "npm run transloco:extract-scoped-libs",
     "watch": "ng build --watch --configuration development",
     "transloco:extract-scoped-libs": "transloco-scoped-libs"
