@@ -1,6 +1,6 @@
 {
   "name": "agent-element",
-  "version": "4.2.16",
+  "version": "4.2.100",
   "private": true,
   "scripts": {
     "ng": "ng",
@@ -27,7 +27,7 @@
     "@microsoft/signalr": "^9.0.6",
     "@ngrx/signals": "^20.1.0",
     "@ngrx/store": "^20.1.0",
-    "@sinequa/agent": "4.2.16",
+    "@sinequa/agent": "4.2.100",
     "@sinequa/atomic": "2.7.0",
     "@sinequa/atomic-angular": "1.15.1",
     "@sinequa/ui": "1.5.1",
@@ -65,6 +65,15 @@
     },
     "@tailwindcss/typography": {
       "postcss-selector-parser": "^7.1.6"
+    },
+    "glob": {
+      "minimatch": "^11.0.5"
+    },
+    "@tufjs/models": {
+      "minimatch": "^11.0.5"
+    },
+    "ignore-walk": {
+      "minimatch": "^11.0.5"
     },
     "uuid": "^11.1.1",
     "piscina": "5.3.2",

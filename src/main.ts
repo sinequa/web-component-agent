@@ -14,6 +14,7 @@ import { AgentElementWrapper } from './wrapper/agent-wrapper';
 import { SavedChatsElementWrapper } from './wrapper/saved-chats-wrapper';
 import { SavedChatsDialogElementWrapper } from './wrapper/saved-chats-dialog-wrapper';
 import { SettingsElementWrapper } from './wrapper/settings-wrapper';
+import { PreviewElementWrapper } from './wrapper/preview-wrapper';
 import { TranslocoHttpLoader } from './transloco-loader';
 import { provideRouter } from '@angular/router';
 
@@ -142,6 +143,13 @@ async function bootstrapAgentElements(options: AgentElementsBootstrapOptions): P
   customElements.define('sq-saved-chats', createCustomElement(SavedChatsElementWrapper, { injector }));
   customElements.define('sq-saved-chats-dialog', createCustomElement(SavedChatsDialogElementWrapper, { injector }));
   customElements.define('sq-settings', createCustomElement(SettingsElementWrapper, { injector }));
+  // Defined last and only when the name is free: a page that already registers it keeps the four
+  // elements above working instead of failing the whole bootstrap.
+  if (customElements.get('sq-agent-preview')) {
+    console.error('bootstrapAgentElements: <sq-agent-preview> is already defined, the preview element is not registered');
+  } else {
+    customElements.define('sq-agent-preview', createCustomElement(PreviewElementWrapper, { injector }));
+  }
 
   // --- Runtime language switching (host → elements) ---
   const transloco = injector.get(TranslocoService);

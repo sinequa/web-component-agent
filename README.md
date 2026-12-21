@@ -13,6 +13,7 @@ which does the same for the legacy `@sinequa/assistant` library.
 | `<sq-saved-chats>` | `SavedChatComponent` | `instanceId`, `activeChatId`, `searchText`, `readonly` | Saved-conversations list. Emits `sq-chat-selected`. |
 | `<sq-saved-chats-dialog>` | `SavedChatsDialogComponent` | `instanceId`, `open` | Searchable modal. Set `open = true` to show; the element resets `open` to `false` on every close (Escape, outside click, close button, chat selection) and emits `sq-dialog-closed`. |
 | `<sq-settings>` | `SettingsComponent` | `debug` | Appearance / language / debug / logout menu. Instance-agnostic. The logout entry dispatches `agent-logout` (see Events). |
+| `<sq-agent-preview>` | The demo's preview components (`PreviewContent`, `PreviewActions`) | `instanceId` (required) | Document preview for the `<sq-agent>` with the same `instanceId`: a reference or document-card click in that agent opens the document here, with the cited passage highlighted (when the Preview web service allows custom highlights), the page navigator and the zoom and highlight actions. Hidden while closed; the host owns the layout. Emits `sq-preview-open` (cancelable), `sq-preview-closed` and `sq-preview-unavailable` (see [Document preview](#document-preview)). |
 
 All properties are set imperatively on the DOM element (e.g. `el.instanceId = 'chatSearchInstance'`),
 which is how Angular Elements maps component inputs. Boolean inputs (`enabled`, `readonly`, `open`,
@@ -34,7 +35,10 @@ Output lands in `dist/agent-element/browser/`. The relevant artifacts for a host
 - `atomic.js`: the `@sinequa/atomic` runtime SDK, copied by the `postbuild` step. Optional: the
   demo host does not use it (config/auth go through the bootstrap options); it is available for
   hosts that want to drive atomic directly (note: separate instance from the elements bundle)
-- `assets/`: fonts, logos, and the Transloco translation files (`assets/i18n/…`)
+- `assets/`: fonts, logos, the Transloco translation files (`assets/i18n/…`), and the script and
+  stylesheet of the preview frame (`assets/preview.js`, `assets/preview.css`, see [Document preview](#document-preview))
+- `preview/preview.js` and `preview.css`: the same preview frame files, where the platform's default Preview web
+  service looks for them
 
 `outputHashing` is disabled so filenames are stable and can be referenced directly by a host page.
 
@@ -130,11 +134,128 @@ host directives by listening for these:
 | `sq-agent-elements-loaded` | bundle → host | no detail. Fired once at script load, when the bootstrap global is available. |
 | `sinequa-set-language` | host → elements | `{ lang }`: switches the UI language at runtime. |
 | `sinequa-language-changed` | elements → host | `{ lang }`: confirmation, fired on `document` after the active language actually changed (via the event above or the `<sq-settings>` language dialog). |
+| `sq-preview-open` | `<sq-agent-preview>` → host | `{ instanceId, id, title?, url? }`: a reference or document card was clicked in that agent, before the document loads. **Cancelable**: `preventDefault()` leaves the element as it is (closed, or on its current document), for example to open `detail.url` in a new tab instead. |
+| `sq-preview-closed` | `<sq-agent-preview>` → host | `{ instanceId }`: the preview closed (its close buttons, a new or loaded chat in that instance, `agent-logout`, `sq-preview-close`, an `instanceId` change, which reports the previous id). Not fired when the element is removed. |
+| `sq-preview-unavailable` | `<sq-agent-preview>` → host | `{ instanceId, id, title?, url? }`: the document cannot be shown (no cached preview, failed request, or a frame the backend refused); the element shows its "Preview unavailable" state. |
+| `sq-preview-close` | host → `<sq-agent-preview>` | `{ instanceId }`: closes the preview of that instance. Dispatch on `document`. |
+
+### Document preview
+
+`<sq-agent-preview>` shows the documents cited by the `<sq-agent>` that has the same `instanceId`.
+Place it where the preview belongs (a side column, a drawer) and show that area on `sq-preview-open`:
+
+```html
+<main><sq-agent id="agent"></sq-agent></main>
+<aside id="preview-column" hidden>
+  <sq-agent-preview id="preview"></sq-agent-preview>
+</aside>
+
+<script type="module">
+  // After the bootstrap (see above).
+  const preview = document.getElementById('preview');
+  const column = document.getElementById('preview-column');
+  document.getElementById('agent').instanceId = preview.instanceId = 'chatSearchInstance';
+  // On document: runs after any listener on the element, so a cancel made there is honored.
+  document.addEventListener('sq-preview-open', e => {
+    if (e.target === preview && !e.defaultPrevented) column.hidden = false;
+  });
+  document.addEventListener('sq-preview-closed', e => {
+    if (e.target === preview) column.hidden = true;
+  });
+</script>
+```
+
+- **One element per instance.** On a page with several agents, give each its own `<sq-agent-preview>`: a click in
+  one agent never opens another agent's preview. Without an element for an instance, reference clicks behave as before.
+- **Hide, never remove.** The element hides itself while closed and takes no space. Hide its container rather than
+  removing the element: Angular Elements destroys a detached element and never revives it, so create a new one if
+  you must remove it. Removing an open element dispatches no `sq-preview-closed` and records a `Preview_Close` audit.
+- **Your own handling.** Cancel `sq-preview-open` to handle a document yourself, for example always in a new tab:
+  see [Customizing the preview](#customizing-the-preview).
+- **Closing.** The element closes on its close buttons, on a new or loaded chat in its instance, on `agent-logout`,
+  on the `sq-preview-close` command, and when its `instanceId` changes (the event then carries the previous id).
+
+#### Customizing the preview
+
+Every open is announced by `sq-preview-open` before anything loads, from inside the user's click. Listen on the
+element and call `preventDefault()` to take over: the element stays as it is and loads nothing.
+
+Always open documents in a new tab, keeping the in-page preview only for documents without a browser URL:
+
+```js
+const preview = document.querySelector('sq-agent-preview');
+preview.addEventListener('sq-preview-open', event => {
+  const { url } = event.detail;
+  if (!/^https?:\/\//i.test(url ?? '')) return; // no browser URL (missing, file share...): keep the preview
+  event.preventDefault();
+  window.open(url, '_blank', 'noopener,noreferrer');
+});
+```
+
+- Keep `<sq-agent-preview>` on the page even if it is never shown: it is the element that dispatches the event, and
+  it takes no space while closed. Without it, reference clicks behave as before and nothing opens.
+- Call `window.open` synchronously in the listener. The event runs inside the user's click, so popup blockers allow
+  it; after an `await` they may not.
+- `detail.url` is the source document URL and `detail.title` its title, both filled when the agent knows them. Open
+  only `http(s)` URLs.
+- To take over only when the preview cannot be shown, listen to `sq-preview-unavailable` instead (same `detail`). It
+  arrives after loading, outside the click, so offer a link rather than calling `window.open`.
+- Any other handling works the same way: cancel, then use `detail.id` (the Sinequa document id) in your own viewer.
+  Close an open preview from the host with
+  `document.dispatchEvent(new CustomEvent('sq-preview-close', { detail: { instanceId } }))`.
+
+The frame loads the document from the backend (`/xdownload/…`), and the Sinequa server injects the frame's script
+and stylesheet from the app's Preview web service (`DocResultJs`, `DocResultCss`). This bundle ships them where both
+of the platform's preview web services look for them: `preview/preview.js` and `preview.css` (the default `_preview`)
+and `assets/preview.js` and `assets/preview.css` (`assistant_preview`). A relative value is resolved against the host
+page's URL (origin and path), so unless the host page is served from this bundle's folder, use absolute URLs to
+where this bundle is served. The cited passage is highlighted only when that web service allows custom highlights (`AllowCustomHighlights`,
+set in `assistant_preview`; the default `_preview` leaves it off). Without the script the passage highlight, the zoom,
+the extracts and the page navigator do not work, and
+after 5 seconds the element shows "Preview unavailable" and dispatches `sq-preview-unavailable` (a console warning
+names the cause). The same happens when the backend refuses to be framed.
+
+#### Cross-origin deployment
+
+When the host page and the backend are on different origins (`backendUrl`), the preview needs, on top of the CORS
+setup the elements already need (the host origin in the WebApp's CORS allowed origins):
+
+- HTTPS on both sides.
+- `WebAppAdvanced/CspPolicyInPreview` with an explicit `frame-ancestors 'self' <host origin>`. By default the backend
+  sends `X-Frame-Options: SAMEORIGIN` and a CSP with `frame-ancestors 'self'`, which refuse the frame, and only an
+  explicit `frame-ancestors` supersedes `X-Frame-Options`. List only origins that are already CORS allowed origins,
+  never a wildcard: every listed origin can read the previewed document through `preview.js`.
+- A `script-src` in that policy that allows the origin serving `preview.js`, or `preview.js` served from the backend
+  origin itself.
+- For a cross-site host (not on the backend's site): a session cookie sent in a third-party context, that is
+  `SameSite=None; Secure`.
+
+| Topology | Preview |
+| --- | --- |
+| Same origin (a reverse proxy, or the Vite dev harness) | Works with no configuration. |
+| Same site, different origin (for example `portal.example.com` and `search.example.com`) | Works with the configuration above. |
+| Cross site | Same configuration, and only in browsers that send third-party cookies: Chrome and Edge on desktop and Android by default (not in Incognito, not when the user blocks third-party cookies); Firefox only when the session was created through this bundle (`token`), not after a top-level OAuth or SAML redirect, which breaks the elements' own cookie-based calls too; never Safari or any iOS browser. Elsewhere the element shows "Preview unavailable". |
+
+The two cross-origin rows derive from the platform's default headers and the browsers' documented cookie policies;
+validate them on your deployment.
+
+#### Maintenance
+
+`<sq-agent-preview>` relies on internals of `@sinequa/agent` 4.2.9 and `@sinequa/ui` 1.4.0 (pinned in
+`package.json`): the two click-driven writers of the root `SelectionStore` (the listed references of the
+`inline-reference` chip popover, rendered in place by `MenuContent`, and the document cards), the chip's highlight
+category and the `<category>_<index>` highlight ids selected in the frame, and `data-agent-instance-id` on the agent
+host. It also relies on `@sinequa/atomic-angular` 1.9.3 (pinned), whose `PreviewService` it extends in
+`ScopedPreviewService`: the window listener bound to `receiveMessage` in the constructor, `sendMessage` as the only
+way frame messages are posted, and the protected `iframe` field. After any upgrade of these packages, re-test a
+reference click and a document-card click with two agents on one page, and zoom one of two open previews. The
+element warns once in the console (`[sq-agent-preview] …`) when a selection no longer matches these paths.
 
 ## Translations
 
 Translation files ship as build assets under `assets/i18n/`. The base language files
-(`en/fr/de/ja.json`) are committed and hold the demo host page's own labels; the scoped
+(`en/fr/de/ja.json`) are committed and hold the demo host page's own labels and the labels of
+`<sq-agent-preview>` (`close`, `previewUnavailable`, `preview.*`); the scoped
 translations from `@sinequa/agent` and `@sinequa/atomic-angular` are extracted by the
 `prebuild` / `prewatch` steps (`transloco-scoped-libs`, configured in
 [`transloco.config.ts`](transloco.config.ts)) and are git-ignored.
@@ -149,3 +270,5 @@ translations from `@sinequa/agent` and `@sinequa/atomic-angular` are extracted b
 - **Theme.** The host owns the light/dark theme: the elements follow the `dark` class on `<html>`
   and never apply the user's saved theme at startup. A pick made in `sq-settings` is saved and
   applied immediately, but it is only restored on reload if the host applies it itself.
+- **Preview element name.** The element is not called `sq-preview`: legacy `@sinequa/components` apps render an
+  Angular `<sq-preview>` component, which a custom element of that name would take over and empty.

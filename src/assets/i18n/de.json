@@ -17,5 +17,16 @@
     "error": "Ein Fehler ist aufgetreten.",
     "savedChatFailed": "Aktion für gespeicherten Chat fehlgeschlagen.",
     "startFailed": "Start fehlgeschlagen. Details in der Konsole."
+  },
+  "close": "Schließen",
+  "previewUnavailable": "Vorschau nicht verfügbar",
+  "preview": {
+    "close": "Schließen",
+    "toggleAIDescription": "KI-Beschreibung ein-/ausblenden",
+    "toggleEntities": "Entitäten ein-/ausblenden",
+    "toggleExtracts": "Auszüge ein-/ausblenden",
+    "zoomFit": "An Bildschirm anpassen",
+    "zoomIn": "Vergrößern",
+    "zoomOut": "Verkleinern"
   }
 }

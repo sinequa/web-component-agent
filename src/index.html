@@ -114,6 +114,19 @@
         height: 100%;
       }
 
+      /* ── Preview column ──────────────────────────────────────────────────── */
+      /* Shown on sq-preview-open, hidden on sq-preview-closed. Hidden, never removed: Angular
+         Elements destroys a detached element and does not revive it. */
+      #preview-panel {
+        flex: 0 0 40%;
+        min-width: 0;
+        height: 100%;
+        border-left: 1px solid var(--sidebar-border);
+      }
+      #preview-panel[hidden] {
+        display: none;
+      }
+
       /* ── Toast ───────────────────────────────────────────────────────────── */
       #toast {
         position: fixed;
@@ -156,6 +169,7 @@
         <div id="settings-section"></div>
       </aside>
       <main id="main"></main>
+      <aside id="preview-panel" hidden></aside>
     </div>
 
     <div id="toast"></div>
@@ -248,6 +262,12 @@
         agent.instanceId = INSTANCE_ID;
         document.getElementById('main').appendChild(agent);
 
+        // ── Document preview (references clicked in the agent above) ────────────────────────
+        const previewPanel = document.getElementById('preview-panel');
+        const preview = document.createElement('sq-agent-preview');
+        preview.instanceId = INSTANCE_ID;
+        previewPanel.appendChild(preview);
+
         // ── Saved-chats list ────────────────────────────────────────────────────────────────
         const savedChats = document.createElement('sq-saved-chats');
         savedChats.instanceId = INSTANCE_ID;
@@ -281,6 +301,20 @@
           const chat = event.detail;
           agent.chatId = chat?.id;
           savedChats.activeChatId = agent.chatId;
+        });
+
+        // The preview column follows the element. These listeners are on document, so they run after
+        // any listener on the element: a host that cancels the open there keeps the column hidden,
+        // for example to open documents in a new tab instead (detail.url can be missing):
+        //   preview.addEventListener('sq-preview-open', e => {
+        //     e.preventDefault();
+        //     if (/^https?:/.test(e.detail.url ?? '')) window.open(e.detail.url, '_blank', 'noopener,noreferrer');
+        //   });
+        document.addEventListener('sq-preview-open', e => {
+          if (e.target === preview && !e.defaultPrevented) previewPanel.hidden = false;
+        });
+        document.addEventListener('sq-preview-closed', e => {
+          if (e.target === preview) previewPanel.hidden = true;
         });
 
         // Connection / error lifecycle → toasts.
